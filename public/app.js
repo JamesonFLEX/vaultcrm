@@ -166,6 +166,62 @@
   const STEP_DATE = { Contract: 'contract_date', 'Revisions & NTP / M1': 'ntp_m1_date', 'Permit approved': 'permit_approved_date',
     'Install verification & post-install design': 'install_date', PTO: 'pto_date', M3: 'm3_date', Closed: 'closed_date' };
   const STATUS = 'CHOICE:' + INSTALL_STEPS.concat('Paused').join('|');
+
+  // ---------------------------------------------------------------------
+  // Journey illustrations: a small layered scene per step (back / mid / front)
+  // ---------------------------------------------------------------------
+  const DOC = '<path class="c3" d="M30 12h22l10 10v34H30z"/><path class="c4s" d="M52 12v10h10"/>';
+  const CAL = (x, y, w) => `<rect class="c3" x="${x}" y="${y}" width="${w}" height="${w * .9}" rx="6"/><rect class="c1" x="${x}" y="${y}" width="${w}" height="${w * .26}" rx="5"/><path class="k2" d="M${x + 8} ${y - 4}v8M${x + w - 8} ${y - 4}v8"/>`;
+  const OK = (x, y) => `<circle class="ok" cx="${x}" cy="${y}" r="9.5"/><path class="k" d="M${x - 4.5} ${y}l3.2 3.2 5.8-6.4"/>`;
+  const COIN = (x, y) => `<circle class="gold" cx="${x}" cy="${y}" r="10"/><circle class="kgold2" cx="${x}" cy="${y}" r="7"/><path class="k2d" d="M${x} ${y - 6}v12M${x + 3} ${y - 3.5}h-4.5a2.2 2.2 0 0 0 0 4.4h3a2.2 2.2 0 0 1 0 4.4h-4.5"/>`;
+  const PANEL = '<rect class="c2" x="30" y="10" width="32" height="48" rx="4"/><rect class="c3" x="35" y="16" width="22" height="36" rx="2"/><path class="k2" d="M39 22h14M39 28h14M39 34h14M39 40h14M39 46h14"/>';
+  const ROOF = '<path class="c2" d="M14 52l14-26h40l14 26z"/><g class="c3"><rect x="31" y="29" width="10" height="8" rx="1.2"/><rect x="43" y="29" width="10" height="8" rx="1.2"/><rect x="55" y="29" width="10" height="8" rx="1.2"/><rect x="28" y="39" width="11" height="8" rx="1.2"/><rect x="41" y="39" width="11" height="8" rx="1.2"/><rect x="54" y="39" width="11" height="8" rx="1.2"/></g>';
+  const STEP_ART = {
+    'New lead': ['<circle class="c3" cx="44" cy="26" r="10"/><path class="c3" d="M25 56c2-11 10-17 19-17s17 6 19 17z"/>',
+      '<circle class="c1" cx="66" cy="22" r="9.5"/><path class="k" d="M66 17v10M61 22h10"/>'],
+    'Follow-up': ['<rect class="c2" x="32" y="10" width="24" height="46" rx="6"/><rect class="c3" x="35.5" y="16" width="17" height="30" rx="2"/><circle class="c3" cx="44" cy="51" r="2.2"/>',
+      '<path class="kc" d="M63 23a10 10 0 0 1 0 15M69 18a18 18 0 0 1 0 25"/><circle class="c1" cx="24" cy="20" r="5"/>'],
+    'Appointment set': [CAL(22, 16, 44), OK(66, 48)],
+    'Proposal sent': [DOC + '<path class="k2" d="M36 30h18M36 37h18M36 44h12"/>',
+      '<path class="c1" d="M58 34l24-12-9 24-5-9z"/><path class="k" d="M68 37l14-15"/>'],
+    'Sold': ['<path class="c3" d="M22 38l24-20 24 20v18H22z"/><path class="c2" d="M22 38l24-20 24 20" /><rect class="c2" x="40" y="42" width="12" height="14" rx="1.5"/>',
+      OK(68, 22) + '<path class="kgold" d="M18 18l2 4M14 26l4 1M24 12l1 4"/>'],
+    'Contract': [DOC + '<path class="k2" d="M36 28h18M36 34h14"/><path class="k2" d="M35 47c4-7 6 4 10-2s5 3 9-1"/>',
+      '<path class="c1" d="M62 20l9 9-19 19-10 2 2-10z"/><path class="k" d="M59 23l9 9"/>'],
+    'Pre-install': ['<rect class="c3" x="26" y="14" width="36" height="44" rx="5"/><rect class="c1" x="37" y="10" width="14" height="8" rx="3"/><path class="c2" d="M34 42l10-9 10 9v10H34z"/>',
+      '<path class="c1" d="M68 26a9 9 0 0 1 9 9c0 7-9 16-9 16s-9-9-9-16a9 9 0 0 1 9-9z"/><circle class="c3" cx="68" cy="35" r="3.5"/>'],
+    'Design': [ROOF, '<path class="c1" d="M66 8l10 10-4 4-10-10z"/><path class="kc" d="M20 18h14M27 11v14"/>'],
+    'Revisions & NTP / M1': [DOC + '<path class="k2" d="M36 30h18M36 37h10"/><path class="kc" d="M36 46l14-2"/>', COIN(68, 44)],
+    'PIR': ['<rect class="c3" x="22" y="12" width="36" height="44" rx="5"/><g class="c2"><rect x="27" y="20" width="6" height="6" rx="1.5"/><rect x="27" y="31" width="6" height="6" rx="1.5"/><rect x="27" y="42" width="6" height="6" rx="1.5"/></g><path class="k2" d="M37 23h15M37 34h15M37 45h10"/>',
+      '<circle class="ring" cx="64" cy="40" r="10"/><path class="k3" d="M71 47l8 8"/>'],
+    'MPU planning': [PANEL, '<circle class="gold" cx="70" cy="24" r="8"/><rect class="c2" x="67" y="31" width="6" height="5" rx="1"/><path class="kgold" d="M70 10v3M81 24h-3M78 15l-2 2"/>'],
+    'Utility pre-check': ['<path class="kp" d="M46 10v48M33 18h26M36 26h20"/><path class="kw" d="M6 22q14 8 27-4M59 18q14-6 28 6M8 30q14 6 28-4"/>', OK(70, 48)],
+    'Permit submitted': [DOC + '<path class="k2" d="M36 30h18M36 37h18M36 44h10"/>',
+      '<circle class="c1" cx="66" cy="44" r="10"/><path class="k" d="M66 50v-12M61 43l5-5 5 5"/>'],
+    'Permit approved': [DOC + '<path class="k2" d="M36 30h18M36 37h18"/>',
+      '<circle class="ok" cx="64" cy="45" r="12.5"/><circle class="kring" cx="64" cy="45" r="8.5"/><path class="k" d="M60 45l3 3 5.5-6"/>'],
+    'MPU': [PANEL, '<path class="gold" d="M72 12l-11 17h8l-4 16 13-20h-8z"/>'],
+    'Install scheduled': [CAL(16, 14, 36), '<rect class="c1" x="44" y="36" width="25" height="15" rx="2.5"/><path class="c2" d="M69 40h8l6 7v4H69z"/><circle class="c3" cx="52" cy="53" r="4.5"/><circle class="c3" cx="76" cy="53" r="4.5"/>'],
+    'Install verification & post-install design': [ROOF, '<rect class="c1" x="56" y="34" width="28" height="20" rx="4"/><rect class="c1" x="62" y="30" width="10" height="6" rx="2"/><circle class="c3" cx="70" cy="44" r="6"/><circle class="c2" cx="70" cy="44" r="3"/>'],
+    'Post-install permitting': ['<path class="c2" d="M20 20h17l4 5h31v31H20z"/><path class="c3" d="M20 29h52v27H20z"/>', OK(68, 50)],
+    'System activation & inspection': ['<rect class="ok" x="22" y="28" width="48" height="24" rx="12"/><circle class="c3" cx="58" cy="40" r="9"/>',
+      '<path class="kgold" d="M40 12l2 7M27 16l5 6M54 13l-2 7M66 18l-4 5"/>'],
+    'PTO': ['<path class="c3" d="M20 40l24-19 24 19v16H20z"/><path class="c2" d="M28 37l16-12 16 12z"/><path class="kc2" d="M36 31h16M32 34h24"/>',
+      '<circle class="gold" cx="70" cy="20" r="8"/><path class="kgold" d="M70 6v4M70 30v4M56 20h4M80 20h4M60 10l3 3M77 27l3 3M80 10l-3 3M60 30l3-3"/>'],
+    'M3': ['<g class="gold"><rect x="24" y="46" width="24" height="7" rx="3.5"/><rect x="24" y="38" width="24" height="7" rx="3.5"/><rect x="24" y="30" width="24" height="7" rx="3.5"/><rect x="50" y="46" width="24" height="7" rx="3.5"/><rect x="50" y="38" width="24" height="7" rx="3.5"/></g><g class="kgold2"><path d="M24 41.5h24M24 33.5h24M50 41.5h24"/></g>',
+      COIN(66, 20)],
+    'Closed': ['<path class="gold" d="M34 12h28v12a14 14 0 0 1-28 0z"/><path class="kgold" d="M34 16h-6a7 7 0 0 0 7 11M62 16h6a7 7 0 0 1-7 11"/><rect class="gold2" x="44" y="37" width="8" height="9"/><rect class="c2" x="35" y="46" width="26" height="8" rx="2"/>',
+      '<path class="c3" d="M74 12l2.2 4.6 4.8 2.2-4.8 2.2-2.2 4.6-2.2-4.6-4.8-2.2 4.8-2.2z"/><path class="c3" d="M20 34l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z"/>'],
+    'Service & monitoring': ['<rect class="c2" x="18" y="12" width="46" height="34" rx="4"/><rect class="c3" x="22" y="16" width="38" height="26" rx="2"/><path class="kline" d="M27 36l8-8 6 5 10-10 5 4"/><rect class="c2" x="37" y="46" width="8" height="6"/><rect class="c2" x="31" y="52" width="20" height="4" rx="2"/>',
+      '<path class="c1" d="M80 34a9 9 0 0 1-12 8l-9 9-6-6 9-9a9 9 0 0 1 11-11l-6 6 2 5 5 2z"/>']
+  };
+  function stepArt(name) {
+    const a = STEP_ART[name] || ['<circle class="c3" cx="46" cy="34" r="16"/>', ''];
+    const back = '<ellipse class="c4" cx="48" cy="38" rx="36" ry="27"/><circle class="c4b" cx="12" cy="16" r="2.6"/><circle class="c4b" cx="86" cy="58" r="3.2"/><circle class="c4b" cx="84" cy="10" r="1.8"/>';
+    const span = el('span', { class: 'jart', 'aria-hidden': 'true' });
+    span.innerHTML = `<svg viewBox="0 0 96 64" focusable="false"><g class="pl-b">${back}</g><g class="pl-m">${a[0]}</g><g class="pl-f">${a[1]}</g></svg>`;
+    return span;
+  }
   // Customer-facing milestones: only these send the homeowner an update (internal steps stay quiet)
   const MAIN_DEFAULT = ['Contract', 'Pre-install', 'Design', 'Permit approved', 'Install scheduled', 'Install verification & post-install design', 'System activation & inspection', 'PTO'];
   const MS_TPL = {
@@ -586,6 +642,7 @@
       if (token !== renderToken) return;
       if (r.name !== 'new') node.append(pageFoot(r));
       view.replaceChildren(node);
+      queueParallax();
       updateBell();
       updateApBadge();
       updateChatBadge();
@@ -611,7 +668,11 @@
     const open = all.filter((r) => !DONE.has(r.payload.status));
 
     const now = new Date();
-    const head = el('div', { class: 'page-head has-orb reveal' },
+    const heroArt = el('div', { class: 'hero-par', 'aria-hidden': 'true' });
+    heroArt.innerHTML = '<span class="hp hp-sun" data-depth="0.35"></span><span class="hp hp-ring" data-depth="0.2"></span>'
+      + '<svg class="hp hp-panels" data-depth="0.6" viewBox="0 0 220 120"><g><rect x="10" y="40" width="60" height="38" rx="5"/><rect x="76" y="40" width="60" height="38" rx="5"/><rect x="142" y="40" width="60" height="38" rx="5"/></g><path d="M40 40v38M106 40v38M172 40v38M10 59h192"/></svg>'
+      + '<span class="hp hp-dot d1" data-depth="0.9"></span><span class="hp hp-dot d2" data-depth="0.7"></span><span class="hp hp-dot d3" data-depth="1.1"></span>';
+    const head = el('div', { class: 'page-head has-orb reveal' }, heroArt,
       el('div', { class: 'home-logo', 'aria-hidden': 'true' }, el('img', { src: 'img/vault-logo.svg', width: 112, height: 112, alt: '', decoding: 'async' }), el('span', {}, 'VAULT')),
       el('div', { style: 'position:relative;z-index:1' },
         el('div', { class: 'eyebrow' }, now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })),
@@ -688,15 +749,20 @@
 
     // ---- Customer journey: one path from first knock to PTO ----
     const salesSteps = STAGE_LIST.filter((x) => x !== 'Lost');
-    const step = (n, label, count, sub, href, kind) => el('a', { class: 'jstep ' + kind, href, style: `--h:${hue(label)}` },
-      el('span', { class: 'jnum' }, n), el('span', { class: 'jlabel' }, label), el('b', { class: 'jcount' }, count), sub ? el('span', { class: 'jsub' }, sub) : null);
+    const SHORT = { 'Install verification & post-install design': 'Install verified', 'System activation & inspection': 'Activation & inspection', 'Revisions & NTP / M1': 'Revisions & NTP / M1' };
+    const step = (n, label, count, sub, href, kind, h) => el('a', { class: 'jstep ' + kind, href, 'data-tilt': true, 'data-par': '', style: `--h:${h === undefined ? hue(label) : h}`, title: label,
+        'aria-label': `Step ${n}: ${label}, ${count} ${count === 1 ? 'job' : 'jobs'}` },
+      el('span', { class: 'jtop' }, el('span', { class: 'jno' }, String(n).padStart(2, '0')), el('span', { class: 'jcount' + (count ? '' : ' zero') }, count)),
+      stepArt(label),
+      el('span', { class: 'jlabel' }, SHORT[label] || label),
+      el('span', { class: 'jsub' }, sub || (count ? `${count} ${count === 1 ? 'job' : 'jobs'}` : 'Empty')));
     const soldMonth = wonMonth.length;
     const journey = el('section', { class: 'card span-12 reveal journey-card' },
       el('div', { class: 'card-head' }, el('h2', { class: 'card-title' }, 'Customer journey'),
         el('span', { class: 'eyebrow', style: 'margin-left:auto' }, 'Tap a step to open it')),
       el('div', { class: 'journey' },
         el('div', { class: 'jlane sales' }, el('div', { class: 'jlane-label' }, icon('target'), 'Sales'),
-          el('div', { class: 'jsteps', style: `--n:${salesSteps.length}` }, salesSteps.map((st, i) => {
+          el('div', { class: 'jsteps' }, salesSteps.map((st, i) => {
             const list = deals.filter((r) => (r.payload.stage || 'New lead') === st);
             if (st === 'Sold') return step(i + 1, 'Sold', list.length, `${soldMonth} this month`, '#/t/deals?stage=Sold', 'sold');
             return step(i + 1, st, list.length, list.length ? money(sumVal(list)) : null, '#/t/deals?stage=' + encodeURIComponent(st), 'sale');
@@ -705,11 +771,12 @@
         el('div', { class: 'jlane install' }, el('div', { class: 'jlane-label' }, icon('sun'), 'Project'),
           PROJECT_PHASES.map(([phase, steps]) => el('div', { class: 'jphase' },
             el('div', { class: 'jphase-label' }, phase),
-            el('div', { class: 'jsteps', style: '--n:5' }, steps.map((st) => {
+            el('div', { class: 'jsteps' }, steps.map((st) => {
               const n = all.filter((r) => r.payload.status === st).length;
               const num = salesSteps.length + INSTALL_STEPS.indexOf(st) + 1;
               const kind = st === 'PTO' ? 'pto' : st === 'Service & monitoring' ? 'svc' : 'inst';
-              return step(num, st, n, st === 'Service & monitoring' ? 'ongoing' : null, '#/t/projects?stage=' + encodeURIComponent(st), kind);
+              const phaseHue = { 'Contract & design': 222, 'Pre-construction': 262, Install: 192, 'Close-out & service': 152 }[phase];
+              return step(num, st, n, st === 'Service & monitoring' ? (n ? `${n} ongoing` : 'Ongoing') : null, '#/t/projects?stage=' + encodeURIComponent(st), kind, st === 'PTO' || st === 'M3' || st === 'Closed' ? 42 : phaseHue);
             })))))));
 
     // Directory search
@@ -3082,16 +3149,39 @@
       requestAnimationFrame(step);
     });
   }
+  // Scroll parallax: reads every position first, then writes transforms (no layout thrash)
+  const par = { px: 0, py: 0, raf: 0 };
+  function parallaxFrame() {
+    par.raf = 0;
+    if (reduceMotion()) return;
+    const vh = innerHeight, sy = scrollY;
+    const bg = $('#bg');
+    if (bg) bg.style.transform = `translate3d(${(-par.px * 10).toFixed(1)}px, ${(-par.py * 10 - sy * 0.06).toFixed(1)}px, 0)`;
+    const hero = $$('.hero-par [data-depth]');
+    const heroY = sy;
+    const cards = $$('[data-par]');
+    const rects = cards.map((c) => c.getBoundingClientRect());
+    hero.forEach((n) => { const d = Number(n.dataset.depth) || 0; n.style.transform = `translate3d(${(par.px * d * 18).toFixed(1)}px, ${(heroY * d * 0.35 + par.py * d * 12).toFixed(1)}px, 0)`; });
+    rects.forEach((r, i) => {
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      const sp = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)));
+      cards[i].style.setProperty('--sp', sp.toFixed(3));
+    });
+  }
+  const queueParallax = () => { if (!par.raf) par.raf = requestAnimationFrame(parallaxFrame); };
   function wireMotion() {
     const bg = $('#bg');
     let raf = 0, lastEvt = null, tilted = null;
+    addEventListener('scroll', queueParallax, { passive: true });
+    addEventListener('resize', queueParallax, { passive: true });
     const frame = () => {
       raf = 0;
       const e = lastEvt;
       if (!e) return;
-      // Background drift: transform on its own layer, no style recalculation
-      const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5;
-      bg.style.transform = `translate3d(${(-px * 10).toFixed(1)}px, ${(-py * 10).toFixed(1)}px, 0)`;
+      // Background drift follows the pointer; scroll depth is added in parallaxFrame
+      par.px = e.clientX / innerWidth - .5; par.py = e.clientY / innerHeight - .5;
+      queueParallax();
+      void bg;
       const target = e.target instanceof Element ? e.target : null;
       // Spotlight on the panel under the pointer
       const card = target && target.closest('.card');
@@ -3102,7 +3192,7 @@
       }
       // 3D tilt with glare
       const t = target && target.closest('[data-tilt]');
-      if (tilted && tilted !== t) { tilted.style.transition = 'transform .5s cubic-bezier(.34,1.56,.64,1)'; tilted.style.transform = ''; }
+      if (tilted && tilted !== t) { tilted.style.transition = 'transform .5s cubic-bezier(.34,1.56,.64,1)'; tilted.style.transform = ''; tilted.style.setProperty('--tx', 0); tilted.style.setProperty('--ty', 0); }
       tilted = t;
       if (t) {
         const r = t.getBoundingClientRect();
@@ -3111,6 +3201,8 @@
         t.style.transform = `perspective(700px) rotateX(${((.5 - y) * 14).toFixed(2)}deg) rotateY(${((x - .5) * 16).toFixed(2)}deg) translateZ(6px)`;
         t.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
         t.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+        t.style.setProperty('--tx', (x - .5).toFixed(3));
+        t.style.setProperty('--ty', (y - .5).toFixed(3));
       }
     };
     document.addEventListener('pointermove', (e) => {

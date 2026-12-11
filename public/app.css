@@ -1088,3 +1088,160 @@ table.acc { border-collapse: separate; border-spacing: 0; min-width: 100%; font-
 .team-person .select { height: 36px; padding-top: 0; padding-bottom: 0; font-size: 13px; }
 @media (max-width: 860px) { .team-person { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 170px); } .acc thead th { min-width: 0; } .acc th, .acc td { padding: 10px 6px; } .acc tbody th { white-space: normal; font-size: 13px; } }
 .acc-corner { font-weight: 600; color: var(--faint); font-size: 11.5px; }
+
+/* =====================================================================
+   Home: illustrated journey cards, 4 per row, parallax depth
+   ===================================================================== */
+.jsteps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; }
+.jstep {
+  --sp: 0; --tx: 0; --ty: 0;
+  position: relative; min-width: 0; width: auto; display: grid; grid-template-rows: auto auto auto auto; gap: 2px;
+  padding: 12px 14px 14px; border-radius: 22px; text-decoration: none; color: var(--text); overflow: visible;
+  background: linear-gradient(165deg, hsl(var(--h) 70% 55% / .13), var(--glass) 62%);
+  box-shadow: inset 0 0 0 1px hsl(var(--h) 70% 60% / .22), 0 10px 24px -18px rgba(0,0,0,.6);
+  transform-style: preserve-3d;
+}
+.jstep:hover { box-shadow: var(--shadow), inset 0 0 0 1px hsl(var(--h) 75% 60% / .65); }
+.jstep:focus-visible { outline: 2px solid hsl(var(--h) 80% 62%); outline-offset: 3px; }
+.jstep .jnum { display: none; }
+.jtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.jno { font: 700 10.5px var(--f-body); letter-spacing: .08em; color: hsl(var(--h) 80% 72%); opacity: .85; }
+.jcount { min-width: 24px; height: 22px; padding: 0 8px; border-radius: 99px; display: inline-grid; place-items: center;
+  font: 800 12px/1 var(--f-body); color: #fff; background: hsl(var(--h) 72% 48%); box-shadow: 0 4px 10px -4px hsl(var(--h) 72% 48%); }
+.jcount.zero { background: var(--glass-3); color: var(--muted); box-shadow: inset 0 0 0 1px var(--edge); }
+.jstep .jlabel { margin-top: 4px; font: 700 13.5px/1.25 var(--f-display); min-height: 0; overflow-wrap: anywhere; }
+.jstep .jsub { font-size: 12px; color: var(--muted); }
+.jstep.sold, .jstep.pto, .jstep.svc { background: linear-gradient(165deg, hsl(var(--h) 80% 55% / .22), var(--glass) 62%); }
+
+/* the illustration sits where the big number used to be */
+.jart { display: block; height: 74px; margin: 4px -4px 2px; transform: translate3d(0, calc(var(--sp) * -7px), 0); will-change: transform; }
+.jart svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0,0,0,.28)); }
+.jart g { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.jart .pl-b { transform: translate(calc(var(--tx) * -4px), calc(var(--sp) * 6px + var(--ty) * -3px)); }
+.jart .pl-m { transform: translate(calc(var(--tx) * 5px), calc(var(--sp) * -2px + var(--ty) * 4px)); }
+.jart .pl-f { transform: translate(calc(var(--tx) * 11px), calc(var(--sp) * -9px + var(--ty) * 9px)); }
+.jstep:hover .jart .pl-f { transform: translate(calc(var(--tx) * 11px), calc(var(--sp) * -9px + var(--ty) * 9px - 3px)); }
+.jart .c1 { fill: hsl(var(--h) 85% 62%); }
+.jart .c2 { fill: hsl(var(--h) 62% 40%); }
+.jart .c3 { fill: #F3F7FF; }
+.jart .c4 { fill: hsl(var(--h) 90% 66% / .2); }
+.jart .c4b { fill: hsl(var(--h) 90% 72% / .55); }
+.jart .c4s { fill: hsl(var(--h) 40% 86%); }
+.jart .ok { fill: hsl(150 66% 42%); }
+.jart .gold { fill: hsl(43 96% 58%); }
+.jart .gold2 { fill: hsl(36 88% 44%); }
+.jart .k { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.jart .k2 { fill: none; stroke: hsl(var(--h) 45% 55%); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.jart .k2d { fill: none; stroke: hsl(32 80% 24%); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.jart .kc { fill: none; stroke: hsl(var(--h) 85% 66%); stroke-width: 2.6; stroke-linecap: round; }
+.jart .kc2 { fill: none; stroke: hsl(var(--h) 80% 78%); stroke-width: 1.4; }
+.jart .kp { fill: none; stroke: hsl(var(--h) 55% 50%); stroke-width: 4.5; stroke-linecap: round; }
+.jart .kw { fill: none; stroke: hsl(var(--h) 85% 70%); stroke-width: 1.8; }
+.jart .kring { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 2.4 2.4; }
+.jart .kgold { fill: none; stroke: hsl(43 96% 58%); stroke-width: 2.6; stroke-linecap: round; }
+.jart .kgold2 { fill: none; stroke: hsl(36 88% 44%); stroke-width: 1.4; }
+.jart .ring { fill: hsl(0 0% 100% / .3); stroke: hsl(var(--h) 85% 62%); stroke-width: 4; }
+.jart .k3 { fill: none; stroke: hsl(var(--h) 85% 62%); stroke-width: 5; stroke-linecap: round; }
+.jart .kline { fill: none; stroke: hsl(var(--h) 80% 52%); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="light"] .jart .c3 { stroke: hsl(var(--h) 35% 78%); stroke-width: 1; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .jart .c3 { stroke: hsl(var(--h) 35% 78%); stroke-width: 1; } }
+:root[data-theme="light"] .jno { color: hsl(var(--h) 60% 38%); }
+
+/* connector arrows only between cards on the same row */
+.jstep::after, .jstep::before { top: 22px !important; }
+.jsteps .jstep:nth-child(4n)::after, .jsteps .jstep:nth-child(4n)::before { display: none; }
+
+/* journey phase label and handoff, tidied for the grid */
+.jphase-label { display: flex; align-items: center; gap: 8px; }
+.jphase-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--edge-strong), transparent); }
+
+/* =====================================================================
+   Home: quick access, 4 per row on laptops (art beside the label)
+   ===================================================================== */
+.quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.qtile { flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 14px; padding: 14px 16px; }
+.qtile .qart { margin-bottom: 0; flex: none; }
+.qtile > .qlabel, .qtile > .qsub { display: block; }
+.qtile { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; }
+.qtile .qart { grid-row: 1 / span 2; }
+.qtile .qlabel { align-self: end; font-size: 14.5px; }
+.qtile .qsub { align-self: start; font-size: 12.5px; }
+
+/* =====================================================================
+   Home hero: parallax scene behind the greeting
+   ===================================================================== */
+.page-head.has-orb { min-height: 120px; }
+.hero-par { position: absolute; inset: -40px -20px -30px -20px; pointer-events: none; overflow: hidden; z-index: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.hp { position: absolute; will-change: transform; }
+.hp-sun { right: 25%; top: 6px; width: 64px; height: 64px; border-radius: 50%; opacity: .8;
+  background: radial-gradient(circle, hsl(46 100% 70%) 0 26%, hsl(42 100% 62% / .35) 27% 44%, hsl(42 100% 60% / .12) 45% 60%, transparent 61%); }
+.hp-sun::after { content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, hsl(45 100% 66% / .55) 0 4deg, transparent 4deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 58%, #000 59% 66%, transparent 67%); mask: radial-gradient(circle, transparent 0 58%, #000 59% 66%, transparent 67%); }
+.hp-ring { right: 18%; top: -26px; width: 220px; height: 220px; border-radius: 50%; border: 1.5px dashed hsl(215 90% 70% / .22); }
+.hp-panels { right: 4%; bottom: -10px; width: 240px; height: 130px; opacity: .5; }
+.hp-panels rect { fill: hsl(222 70% 45% / .35); stroke: hsl(215 90% 70% / .45); stroke-width: 1.4; }
+.hp-panels path { stroke: hsl(215 90% 75% / .35); stroke-width: 1.2; fill: none; }
+.hp-dot { width: 8px; height: 8px; border-radius: 50%; background: hsl(215 95% 70% / .7); box-shadow: 0 0 14px hsl(215 95% 70% / .8); }
+.hp-dot.d1 { left: 46%; top: 22px; } .hp-dot.d2 { left: 62%; top: 70px; width: 5px; height: 5px; } .hp-dot.d3 { left: 36%; top: 90px; width: 6px; height: 6px; background: hsl(45 100% 65% / .8); box-shadow: 0 0 14px hsl(45 100% 60% / .9); }
+.page-head.has-orb > :not(.hero-par):not(.home-logo) { position: relative; z-index: 1; }
+.page-head.has-orb > .home-logo { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jart, .jart g, .hp { transform: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   Mid widths and phones
+   ===================================================================== */
+@media (max-width: 1100px) {
+  .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  /* journey: two per row, no sideways scrolling, every card visible */
+  .jlane { margin: 0 -6px; padding: 12px 10px; }
+  .jsteps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 0; }
+  .jstep { flex: none; width: auto; padding: 10px 12px 12px; border-radius: 20px; }
+  .jstep::after, .jstep::before { display: none !important; }
+  .jart { height: 62px; margin: 2px -2px 0; }
+  .jstep .jlabel { font-size: 13px; }
+  /* quick access: compact 4 across, art on top */
+  .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
+  .qtile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 0 8px; background: none; box-shadow: none; }
+  .qtile .qlabel { font-size: 11.5px; }
+  .qtile .qsub { display: none; }
+  .qart { width: 56px; height: 56px; border-radius: 18px; }
+  .hero-par { inset: -30px -16px -10px -16px; }
+  .hp-panels { width: 170px; right: -20px; bottom: 10px; }
+  .hp-ring { right: -40px; }
+  .hp-sun { right: 34%; top: 20px; width: 48px; height: 48px; }
+  .page-head.has-orb { min-height: 96px; }
+}
+@media (max-width: 360px) {
+  .jsteps { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A lone last card in a row spans the row as a wide card (art beside text) */
+.jsteps .jstep:last-child:nth-child(4n+1) {
+  grid-column: 1 / -1; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+  grid-template-areas: "art top" "art label" "art sub"; column-gap: 16px; align-items: center;
+}
+.jsteps .jstep:last-child:nth-child(4n+1) .jtop { grid-area: top; }
+.jsteps .jstep:last-child:nth-child(4n+1) .jart { grid-area: art; height: 84px; margin: 0; }
+.jsteps .jstep:last-child:nth-child(4n+1) .jlabel { grid-area: label; margin: 0; font-size: 15px; }
+.jsteps .jstep:last-child:nth-child(4n+1) .jsub { grid-area: sub; align-self: start; }
+@media (max-width: 860px) {
+  .jsteps .jstep:last-child:nth-child(4n+1) { grid-template-columns: none; grid-template-areas: none; grid-template-rows: none; grid-column: auto; }
+  .jsteps .jstep:last-child:nth-child(4n+1) > * { grid-area: auto; }
+  .jsteps .jstep:last-child:nth-child(odd) {
+    grid-column: 1 / -1; grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+    grid-template-areas: "art top" "art label" "art sub"; column-gap: 12px; align-items: center;
+  }
+  .jsteps .jstep:last-child:nth-child(odd) .jtop { grid-area: top; }
+  .jsteps .jstep:last-child:nth-child(odd) .jart { grid-area: art; height: 66px; margin: 0; }
+  .jsteps .jstep:last-child:nth-child(odd) .jlabel { grid-area: label; margin: 0; }
+  .jsteps .jstep:last-child:nth-child(odd) .jsub { grid-area: sub; align-self: start; }
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .jno { color: hsl(var(--h) 60% 36%); opacity: 1; } }
+:root[data-theme="light"] .jno { opacity: 1; }
