@@ -4,7 +4,7 @@
  * cache in the background (stale-while-revalidate). New deploys show up on the
  * next visit. API calls (server mode) are never cached.
  */
-const CACHE = 'vault-shell-v21';
+const CACHE = 'vault-shell-v22';
 const SHELL = [
   './', 'index.html', 'app.css?v=21', 'app.js?v=21', 'local-engine.js?v=21',
   'img/vault-logo.svg', 'img/marble-dark.webp', 'img/marble-light.webp'
